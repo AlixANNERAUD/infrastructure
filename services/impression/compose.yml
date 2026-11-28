@@ -56,7 +56,8 @@ services:
       # backend, which is slow in a container
       - ./Sane/dll.conf:/etc/sane.d/dll.conf:ro
       # The network scanners, listed by address (vault/impression/vault.yml):
-      # sane-airscan's discovery needs an avahi-daemon, which recto has not
+      # sane-airscan finds eSCL scanners through an avahi-daemon, which recto
+      # has not, and its WS-Discovery found no WSD scanner either
       - ./Sane/airscan.conf:/etc/sane.d/airscan.conf:ro
     read_only: true
     tmpfs:
