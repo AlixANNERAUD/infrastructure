@@ -55,6 +55,9 @@ services:
       # Only the backends of network scanners: Debian's list probes every
       # backend, which is slow in a container
       - ./Sane/dll.conf:/etc/sane.d/dll.conf:ro
+      # The network scanners, listed by address (vault/impression/vault.yml):
+      # sane-airscan's discovery needs an avahi-daemon, which recto has not
+      - ./Sane/airscan.conf:/etc/sane.d/airscan.conf:ro
     read_only: true
     tmpfs:
       - /tmp   # scan results, deleted after an hour

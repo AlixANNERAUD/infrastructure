@@ -1,14 +1,16 @@
 ---
 # recto (impression.anneraud.fr, LAN and VPN only): printing and scanning
 # from the browser and from devices without a driver, with CUPS behind it.
-# Printers are added from recto's Printers page, so their addresses stay out
-# of this repository. Sign-in is Zitadel (the impression role, and
-# impression-admin for administrators), with local accounts as the break-glass
+# Printers are added from recto's Printers page, and scanners are listed in
+# vault/impression/vault.yml, so their addresses stay out of this repository.
+# Sign-in is Zitadel (the impression role, and impression-admin for
+# administrators), with local accounts as the break-glass
 - name: Deploy Impression (recto)
   hosts: impression
   become: true
   vars_files:
     - ../../vault/ansible/vault.yml
+    - ../../vault/impression/vault.yml
     - ../../vault/cloudflare/vault.yml
   pre_tasks:
     # recto joins the LAN through Home Assistant's macvlan network, with an
@@ -63,6 +65,9 @@
             destination: Cups/cups-files.conf
           - source: dll.conf
             destination: Sane/dll.conf
+        compose_service_templates:
+          - source: airscan.conf.j2
+            destination: Sane/airscan.conf
         compose_service_environment:
           OIDC_CLIENT_ID: "{{ zitadel_login_client_id }}"
           LAN_NETWORK: "{{ maison_macvlan.name }}"

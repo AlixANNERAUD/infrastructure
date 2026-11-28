@@ -1,0 +1,14 @@
+# sane-airscan's scanners, from impression_scanners in vault/impression/vault.yml
+# (their addresses stay out of this public repository). recto cannot discover
+# them: sane-airscan finds eSCL scanners through an avahi-daemon, which the
+# container does not have. Get a WSD scanner's address from its device
+# description (the Hosted service of type wscn:ScannerServiceType), not from
+# the device address that WS-Discovery returns
+[devices]
+{% for scanner in impression_scanners | default([]) %}
+"{{ scanner.name }}" = {{ scanner.address }}, {{ scanner.protocol }}
+{% endfor %}
+
+[options]
+# Discovery found no scanner from the container, and it slows every listing
+discovery = disable
