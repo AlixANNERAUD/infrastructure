@@ -184,7 +184,7 @@ wheels = [
 
 [[package]]
 name = "ansible-lint"
-version = "26.11.0"
+version = "26.11.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "ansible-compat" },
@@ -204,9 +204,9 @@ dependencies = [
     { name = "wcmatch" },
     { name = "yamllint" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bc/22/4db7a3ab031c7f08f6b1340df9fbc7b730a2ee25ec21047c1a3da445af0a/ansible_lint-26.11.0.tar.gz", hash = "sha256:74813203aa5450d720c3d86b9d0d4ddc51d30e36ac69e1f0d9f7650f5a3b5dd3", size = 876436, upload-time = "2026-11-05T08:50:53.758Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/61/30/07fcc88e71584f3804b3cd498903f6f71454cb0efe7c084bdd48e9837ff5/ansible_lint-26.11.1.tar.gz", hash = "sha256:4264fcad6c1e9eb4f1d8ee369302d0d908e9397338f3fb20814071cae5ad2d4f", size = 878370, upload-time = "2026-11-25T10:43:04.016Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/92/74/15896e47ad1087c1549f7d863631d05d661df0123747622e4cdab88c1428/ansible_lint-26.11.0-py3-none-any.whl", hash = "sha256:b778ea87fa873384b373e8c3fe53a06b3acc7b72ac283e2d2070f76fdf9f8358", size = 349253, upload-time = "2026-11-05T08:50:51.623Z" },
+    { url = "https://files.pythonhosted.org/packages/cf/03/966160a4d39059a77233af629c1dc36698178c81551ab898705af62e4d8e/ansible_lint-26.11.1-py3-none-any.whl", hash = "sha256:c1d2c1cec0448ffae4df0d8960114936c403343fe988dccd9e609726fe851ffa", size = 349669, upload-time = "2026-11-25T10:43:02.567Z" },
 ]
 
 [[package]]
@@ -757,11 +757,11 @@ dev = [
 [package.metadata.requires-dev]
 dev = [
     { name = "ansible-core", specifier = ">=2.22.0" },
-    { name = "ansible-lint", specifier = ">=26.11.0" },
+    { name = "ansible-lint", specifier = ">=26.11.1" },
     { name = "docker", specifier = ">=7.1" },
     { name = "keyring", specifier = ">=25.7.0" },
-    { name = "molecule", specifier = ">=26.11.0" },
-    { name = "oci-cli", specifier = ">=3.96" },
+    { name = "molecule", specifier = ">=26.11.1" },
+    { name = "oci-cli", specifier = ">=3.97.1" },
     { name = "yamllint", specifier = ">=1.38" },
 ]
 
@@ -993,7 +993,7 @@ wheels = [
 
 [[package]]
 name = "molecule"
-version = "26.11.0"
+version = "26.11.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "ansible-compat" },
@@ -1008,9 +1008,9 @@ dependencies = [
     { name = "rich" },
     { name = "wcmatch" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/29/40/126b3198761054132f2ee59f89224428e7a10208b395d985d012c8b15d37/molecule-26.11.0.tar.gz", hash = "sha256:706bb3d9a34e1531cfe1cda294974aad4ccba70af3ecb2d434266e0df73b0c09", size = 4734709, upload-time = "2026-11-05T08:52:49.341Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/19/d1/c9e0c748e2158dc58508188bc36ebbc88cdceacdfc7df77fe4b5a90b699c/molecule-26.11.1.tar.gz", hash = "sha256:34035f2852f1c0461539051ec1dd2398492c1e4f370ba507b81a781f322e4147", size = 4737608, upload-time = "2026-11-25T11:16:19.718Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/82/3a/8b36cd2a705f03e0cf506dbe3bf77c813588d41aae60e23e697fe821a484/molecule-26.11.0-py3-none-any.whl", hash = "sha256:5e48f66e97ce03ba1e9cfdf4a3667db499e960543c91bb62f530c6cd6337dd9b", size = 163665, upload-time = "2026-11-05T08:52:47.333Z" },
+    { url = "https://files.pythonhosted.org/packages/c4/74/b6975aaef1f5a7b0305e8ccc7c922cae07961faeff93fa0c730a8efa6d53/molecule-26.11.1-py3-none-any.whl", hash = "sha256:dcd147fb60bb66c060e0bf6a3eaa18f34433a18254a6f56f25ac254fb7980f64", size = 163664, upload-time = "2026-11-25T11:16:17.719Z" },
 ]
 
 [[package]]
@@ -1151,7 +1151,7 @@ wheels = [
 
 [[package]]
 name = "oci"
-version = "2.191.0"
+version = "2.193.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -1166,14 +1166,14 @@ dependencies = [
     { name = "pytz" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bf/7b/39c474784e0535b42929ac4ab04f540beb8988542d67d7f7f5410c8d2b95/oci-2.191.0.tar.gz", hash = "sha256:9831e669a9d07768f96bc5a71f57477ad8c7129bcd757ecf9c9c70fa9dfb61b1", size = 17467564, upload-time = "2026-11-10T09:30:39.57Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/29/b6/89a4907d44ec55f53938480d11801ed9d1f58ce209b2d92687b73c405aea/oci-2.193.0.tar.gz", hash = "sha256:1cc6f08bee5a7a501e526d184b85d31c596e4ee49a1fbe6e22d07f98b88b626f", size = 17508660, upload-time = "2026-11-24T06:12:50.004Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/30/17/51eaab7194d2521dd3997da7fab4f4026ff403fd4488081513de21332eba/oci-2.191.0-py3-none-any.whl", hash = "sha256:f149bc6e49d5e11a781d1085b222079eb3eefe59732bb1db9409d6b45a873194", size = 37789177, upload-time = "2026-11-10T09:30:33.62Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/77/446a9e908da719cb4dd401fa07b544fcccc66ace372e5daf928330c87053/oci-2.193.0-py3-none-any.whl", hash = "sha256:fbd327206c8b1c5c85ae2892135b0af37678b7bc1c58de353da844fb668025c6", size = 37910027, upload-time = "2026-11-24T06:12:42.346Z" },
 ]
 
 [[package]]
 name = "oci-cli"
-version = "3.96.2"
+version = "3.97.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "arrow" },
@@ -1191,9 +1191,9 @@ dependencies = [
     { name = "six" },
     { name = "terminaltables" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ed/f7/95610bb2ee55b73e8e49f4af60a72e769545e39810dff551fc92aa952152/oci_cli-3.96.2.tar.gz", hash = "sha256:d58ed2ec5af0c3a1f4c8f9660ff25b1cef417c2ed7b715592f904674dec96d64", size = 8575607, upload-time = "2026-11-10T20:18:28.351Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6e/ad/56d493c57737e969be282aa8f851b0c42dda4a950eb1ee326f3af55db656/oci_cli-3.97.1.tar.gz", hash = "sha256:2b9a954181b41df7d7191c5e2cfeb653660a4388ac8f1c74c59671551323d609", size = 4533423, upload-time = "2026-11-25T10:25:58.025Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1d/87/3bc25740524d3446d010d97dd6d56b2e612d54f78d562fceaa9950ddb712/oci_cli-3.96.2-py3-none-any.whl", hash = "sha256:7b0b57b74ff8a2a44511163dd6c856724283d259e99cda27b00c9818ad71d573", size = 28413525, upload-time = "2026-11-10T20:18:23.045Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/bf/3024edeeebe691a535dcc08f8846fabfdf8565992f848f670e2df402bb7e/oci_cli-3.97.1-py3-none-any.whl", hash = "sha256:e2db5ba26d5372f1e18bc73cc9eb9869d2a34dc0953015fcfc17043a40052bb4", size = 5911038, upload-time = "2026-11-25T10:25:54.906Z" },
 ]
 
 [[package]]
