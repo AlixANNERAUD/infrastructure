@@ -17,4 +17,5 @@
           - source: config.yaml.j2
             destination: config.yaml
         compose_service_dns_records:
+          # Keep this record DNS-only: the Cloudflare proxy returned HTTP 403 to native gRPC clients.
           - record: netbird.anneraud.fr
