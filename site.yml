@@ -18,6 +18,8 @@
   ansible.builtin.import_playbook: services/boutique/deploy.yml
 - name: Deployment (Semaphore)
   ansible.builtin.import_playbook: services/deploiement/deploy.yml
+- name: Backup repository of the other hosts
+  ansible.builtin.import_playbook: services/depot_sauvegardes/deploy.yml
 - name: Gatus
   ansible.builtin.import_playbook: services/etat/deploy.yml
 - name: Metrics exporters and log shipper

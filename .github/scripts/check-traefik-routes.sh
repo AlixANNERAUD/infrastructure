@@ -301,6 +301,10 @@ expected = {
         "rule": "Host(`test.minitrainstore.fr`) && PathPrefix(`/assets`) && ClientIP(`172.16.0.0/12`)",
     },
     "semaphore": {"stand_in": "deploiement-semaphore", "rule": "Host(`deploiement.anneraud.fr`)", "middlewares": internal, "url": "http:3000"},
+    # Append-only restic repositories of the other hosts, which reach it over the VPN
+    "depot-sauvegardes": {
+        "stand_in": "depot_sauvegardes-rclone", "rule": "Host(`sauvegardes.bruxelles.anneraud.fr`)", "middlewares": internal, "url": "http:8080",
+    },
     "openbao": {
         "stand_in": "secrets_xila-openbao", "rule": "Host(`vault.xila.dev`)", "middlewares": internal,
         "url": "https:8200", "transport": "insecure-backend@file", "zone": "xila.dev",
