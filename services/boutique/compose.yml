@@ -20,9 +20,8 @@ x-logging: &logging
 
 # Server and worker share the image and the settings
 x-server: &server
-  # TODO: pin a sha-<commit> tag that is built for linux/arm64 too (the
-  # shop's CI publishes amd64 only so far): this one cannot start on Luxembourg
-  image: ghcr.io/minitrainstore/server:sha-f252567
+  # The server and the storefront must have the same tag
+  image: ghcr.io/minitrainstore/server:sha-603eed0
   logging: *logging
   restart: unless-stopped
   # Peak 319 MiB for the worker, which also renders the invoice PDFs with
@@ -173,8 +172,7 @@ services:
         condition: service_healthy
 
   storefront:
-    # TODO: the same arm64 tag as the server
-    image: ghcr.io/minitrainstore/storefront:sha-f252567
+    image: ghcr.io/minitrainstore/storefront:sha-603eed0
     logging: *logging
     restart: unless-stopped
     # Peak 684 MiB, when the image optimiser resizes photos (outside the heap).
