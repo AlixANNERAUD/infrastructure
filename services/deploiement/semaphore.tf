@@ -3,13 +3,13 @@
 # (a preview with --check --diff, and a run), new playbooks included at each
 # run of configuration.yml.
 locals {
-  # The playbooks, by kind; hosts/workstations runs on the owner's computers
+  # The playbooks, by kind
   playbooks = {
     for path in setsubtract(setunion(
       fileset(var.playbooks_root, "site.yml"),
       fileset(var.playbooks_root, "services/*/deploy.yml"),
       fileset(var.playbooks_root, "hosts/*.yml"),
-      [for path in fileset(var.playbooks_root, "hosts/*/*.yml") : path if !startswith(path, "hosts/workstations/")],
+      fileset(var.playbooks_root, "hosts/*/*.yml"),
       fileset(var.playbooks_root, "dns/*.yml"),
     ), var.excluded_playbooks) :
     path => {
