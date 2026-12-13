@@ -2,16 +2,24 @@
 # Mini Train Store's shop (Vendure): server, worker and storefront from the
 # private images of MiniTrainStore/boutique, on the private test site
 # test.minitrainstore.fr, with its MCP server on the private host
-# mcp.test.minitrainstore.fr (MCPHub connects to it with OAuth). The secrets are
-# in vault/boutique/vault.yml; see the documentation's Assistants page.
+# mcp.test.minitrainstore.fr (MCPHub connects to it with OAuth). A systemd
+# timer backs it up each night to Bruxelles (sauvegarde.sh,
+# services/depot_sauvegardes). The secrets are in vault/boutique/vault.yml,
+# and the backup repository's password in vault/depot_sauvegardes/vault.yml;
+# see the documentation's Assistants and Sauvegardes pages.
 - name: Deploy the shop
   hosts: boutique
   become: true
   vars_files:
     - ../../vault/ansible/vault.yml
     - ../../vault/boutique/vault.yml
+    - ../../vault/depot_sauvegardes/vault.yml
     - ../../vault/cloudflare/vault.yml
   vars:
+    boutique_path: "{{ services_root }}/boutique"
+    # node_exporter's textfile collector (services/metriques)
+    boutique_textfile_directory: "{{ services_root }}/{{ metriques_directory }}/textfile"
+    boutique_backup_service: boutique-sauvegarde
     # Compose reads the values from .env, where $ and quotes would be interpreted
     boutique_value_pattern: '^[A-Za-z0-9._~:/+=@!,-]*$'
     # Optional integrations (SMTP, Stripe, Turnstile, Mondial Relay, the
@@ -51,6 +59,9 @@
           - boutique_superadmin_password | default('') | length >= 20
           - boutique_mcp_oauth_token_secret | default('') is match(boutique_value_pattern)
           - boutique_mcp_oauth_token_secret | default('') | length >= 32
+          - boutique_restic_password | default('') is match(boutique_value_pattern)
+          - boutique_restic_password | default('') | length >= 32
+          - depot_sauvegardes_password | default('') is match('^[A-Za-z0-9]{32,}$')
           - boutique_integrations_set is mapping
           - boutique_integrations_set.keys() | difference(boutique_integration_names) | length == 0
           - boutique_integrations_set.values() | map('string') | reject('match', boutique_value_pattern) | list | length == 0
@@ -58,7 +69,8 @@
           vault/boutique/vault.yml needs boutique_registry_username and boutique_registry_token (a GitHub
           token with read:packages, for the private images), boutique_database_password and
           boutique_superadmin_password (at least 20 characters), boutique_cookie_secret,
-          boutique_revalidation_secret and boutique_mcp_oauth_token_secret (openssl rand -base64 32 each);
+          boutique_revalidation_secret, boutique_mcp_oauth_token_secret and boutique_restic_password
+          (openssl rand -base64 32 each), and vault/depot_sauvegardes/vault.yml depot_sauvegardes_password;
           boutique_integrations, when set, maps some of {{ boutique_integration_names | join(', ') }} to
           their values. Every value is made of letters, digits and ._~:/+=@!,-
         quiet: true
@@ -75,8 +87,7 @@
       vars:
         compose_service_name: boutique
         compose_service_proxy: true
-        compose_service_directory: Boutique
-        # TrueNAS datasets: their permissions are enforced on every deploy
+        # Permissions enforced on every deploy
         compose_service_directories:
           - path: Postgres   # Postgres (Alpine) runs as 70 and refuses a folder others can read
             owner: "70"
@@ -100,9 +111,17 @@
             owner: "1000"
             group: "1000"
             mode: "0750"
-        compose_service_external_networks:
-          - name: databases   # shared with Databasus
-            internal: true
+          # The nightly dump, restic's cache and the backup logs: root only
+          - path: Sauvegarde
+            owner: root
+            group: root
+            mode: "0700"
+          - Sauvegarde/Base
+          - Sauvegarde/cache
+        compose_service_templates:
+          - source: sauvegarde.sh.j2
+            destination: sauvegarde.sh
+            restart: false   # read by each run
         compose_service_environment:
           POSTGRES_DB: boutique
           POSTGRES_USER: boutique
@@ -138,8 +157,54 @@
           MONDIAL_RELAY_SENDER_PHONE: "{{ boutique_integrations_set.MONDIAL_RELAY_SENDER_PHONE | default('') }}"
           VENDEUR_EMAIL: "{{ boutique_integrations_set.VENDEUR_EMAIL | default('') }}"
           VENDEUR_PASSWORD: "{{ boutique_integrations_set.VENDEUR_PASSWORD | default('') }}"
+          # The backup: this host's account on Bruxelles' repository, which
+          # restic encrypts with its own password
+          RESTIC_REPOSITORY: "rest:https://sauvegardes.bruxelles.anneraud.fr/{{ inventory_hostname }}/boutique/"
+          RESTIC_REST_USERNAME: "{{ inventory_hostname }}"
+          RESTIC_REST_PASSWORD: "{{ depot_sauvegardes_password }}"
+          RESTIC_PASSWORD: "{{ boutique_restic_password }}"
         compose_service_dns_records:
           - record: test.minitrainstore.fr
             visibility: private
           - record: mcp.test.minitrainstore.fr
             visibility: private
+
+  tasks:
+    # 22:30 UTC: done before Bruxelles snapshots the repository for Google
+    # Drive (1:30, Paris time), in winter and in summer
+    - name: Create the backup service
+      ansible.builtin.copy:
+        dest: "/etc/systemd/system/{{ boutique_backup_service }}.service"
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Back up the shop to Bruxelles (services/boutique)
+          After=docker.service network-online.target
+          Wants=network-online.target
+
+          [Service]
+          Type=oneshot
+          ExecStart=/usr/bin/bash {{ boutique_path }}/sauvegarde.sh
+
+    - name: Create the backup timer
+      ansible.builtin.copy:
+        dest: "/etc/systemd/system/{{ boutique_backup_service }}.timer"
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Back up the shop to Bruxelles every night
+
+          [Timer]
+          OnCalendar=*-*-* 22:30:00 UTC
+          Persistent=true
+          RandomizedDelaySec=10min
+
+          [Install]
+          WantedBy=timers.target
+
+    - name: Enable the backup timer
+      ansible.builtin.systemd:
+        name: "{{ boutique_backup_service }}.timer"
+        state: started
+        enabled: true
+        daemon_reload: true

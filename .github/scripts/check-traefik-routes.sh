@@ -2,7 +2,8 @@
 # Load Bruxelles' routes in a real Traefik, with both of its providers as
 # deployed: the file routes rendered from inventory/host_vars/bruxelles/traefik.yml
 # (TrueNAS Apps and LAN devices) with the shared policy, and the Docker labels
-# of the stacks deployed on Bruxelles, carried by stand-in containers (whoami)
+# of the stacks deployed on Bruxelles, plus the shop's (Luxembourg, which has
+# no routes check of its own), carried by stand-in containers (whoami)
 # on one stand-in proxy network (each has its own once deployed). Every router must be
 # enabled and match the routing expected below, and requests check the
 # backends, the internal allowlist and the login rate limits.
@@ -66,10 +67,12 @@ host_variables = {}
 for file in sorted(Path("inventory/host_vars/bruxelles").glob("*.yml")):
     host_variables.update(yaml.safe_load(file.read_text()))
 groups = yaml.safe_load(Path("inventory/hosts.yml").read_text())["all"]["children"]["services"]["children"]
-# Traefik itself is replaced by the checked instance
+# Traefik itself is replaced by the checked instance. The shop runs on Luxembourg, whose Traefik has the same image
+# and policy; its labels name no file route of Bruxelles, so they are checked here too
 stacks = sorted(
     name for name, group in groups.items()
-    if "bruxelles" in (group or {}).get("hosts", {}) and name != "proxy" and Path(f"services/{name}/compose.yml").exists()
+    if ("bruxelles" in (group or {}).get("hosts", {}) or name == "boutique")
+    and name != "proxy" and Path(f"services/{name}/compose.yml").exists()
 )
 
 
@@ -284,9 +287,9 @@ expected = {
             f"PathPrefix(`{prefix}`)" for prefix in ("/shop-api", "/admin-api", "/dashboard", "/assets", "/invoices", "/mailbox", "/payments")
         ) + ")",
     },
-    # Its MCP server's private host, the whole server. The containers of the host (MCPHub) come back through
-    # Traefik from a Docker gateway, as this check's requests do: they take the second router, so the first
-    # one's allowlist cannot be tested by a request from here
+    # Its MCP server's private host, the whole server. The containers of the host come back through Traefik
+    # from a Docker gateway, as this check's requests do: they take the second router, so the first one's
+    # allowlist cannot be tested by a request from here
     "boutique-mcp": {
         "stand_in": "boutique-server", "service": "boutique-server", "rule": "Host(`mcp.test.minitrainstore.fr`)",
         "middlewares": internal, "url": "http:3000", "request": False, "zone": "test.minitrainstore.fr",
