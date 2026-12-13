@@ -2,7 +2,8 @@
 # Load Bruxelles' routes in a real Traefik, with both of its providers as
 # deployed: the file routes rendered from inventory/host_vars/bruxelles/traefik.yml
 # (TrueNAS Apps and LAN devices) with the shared policy, and the Docker labels
-# of the stacks deployed on Bruxelles, carried by stand-in containers (whoami)
+# of the stacks deployed on Bruxelles, plus the shop's (Luxembourg, which has
+# no routes check of its own), carried by stand-in containers (whoami)
 # on one stand-in proxy network (each has its own once deployed). Every router must be
 # enabled and match the routing expected below, and requests check the
 # backends, the internal allowlist and the login rate limits.
@@ -66,10 +67,12 @@ host_variables = {}
 for file in sorted(Path("inventory/host_vars/bruxelles").glob("*.yml")):
     host_variables.update(yaml.safe_load(file.read_text()))
 groups = yaml.safe_load(Path("inventory/hosts.yml").read_text())["all"]["children"]["services"]["children"]
-# Traefik itself is replaced by the checked instance
+# Traefik itself is replaced by the checked instance. The shop runs on Luxembourg, whose Traefik has the same image
+# and policy; its labels name no file route of Bruxelles, so they are checked here too
 stacks = sorted(
     name for name, group in groups.items()
-    if "bruxelles" in (group or {}).get("hosts", {}) and name != "proxy" and Path(f"services/{name}/compose.yml").exists()
+    if ("bruxelles" in (group or {}).get("hosts", {}) or name == "boutique")
+    and name != "proxy" and Path(f"services/{name}/compose.yml").exists()
 )
 
 
@@ -284,23 +287,22 @@ expected = {
             f"PathPrefix(`{prefix}`)" for prefix in ("/shop-api", "/admin-api", "/dashboard", "/assets", "/invoices", "/mailbox", "/payments")
         ) + ")",
     },
-    # Its MCP server's private host, the whole server. The containers of the host (MCPHub) come back through
-    # Traefik from a Docker gateway, as this check's requests do: they take the second router, so the first
-    # one's allowlist cannot be tested by a request from here
+    # Its MCP server's private host, the whole server
     "boutique-mcp": {
         "stand_in": "boutique-server", "service": "boutique-server", "rule": "Host(`mcp.test.minitrainstore.fr`)",
-        "middlewares": internal, "url": "http:3000", "request": False, "zone": "test.minitrainstore.fr",
+        "middlewares": internal, "url": "http:3000", "zone": "test.minitrainstore.fr",
     },
-    "boutique-mcp-conteneurs": {
-        "stand_in": "boutique-server", "service": "boutique-server", "url": "http:3000",
-        "rule": "Host(`mcp.test.minitrainstore.fr`) && ClientIP(`172.16.0.0/12`)",
-    },
-    # The storefront's image optimiser fetches the site's photos through Traefik from a Docker gateway too
+    # The storefront's image optimiser fetches the site's photos through Traefik from a Docker gateway, which
+    # the allowlist refuses
     "boutique-assets-conteneurs": {
         "stand_in": "boutique-server", "service": "boutique-server", "url": "http:3000", "priority": 1000,
         "rule": "Host(`test.minitrainstore.fr`) && PathPrefix(`/assets`) && ClientIP(`172.16.0.0/12`)",
     },
     "semaphore": {"stand_in": "deploiement-semaphore", "rule": "Host(`deploiement.anneraud.fr`)", "middlewares": internal, "url": "http:3000"},
+    # Append-only restic repositories of the other hosts, which reach it over the VPN
+    "depot-sauvegardes": {
+        "stand_in": "depot_sauvegardes-rclone", "rule": "Host(`sauvegardes.bruxelles.anneraud.fr`)", "middlewares": internal, "url": "http:8080",
+    },
     "openbao": {
         "stand_in": "secrets_xila-openbao", "rule": "Host(`vault.xila.dev`)", "middlewares": internal,
         "url": "https:8200", "transport": "insecure-backend@file", "zone": "xila.dev",
@@ -466,7 +468,7 @@ def request(host, path, method="GET"):
 
 
 for name, expectation in expected.items():
-    if "tier" in expectation or not expectation.get("request", True):
+    if "tier" in expectation:
         continue
     rule = expectation["rule"]
     host = re.search(r"Host\(`([^`]+)`\)", rule).group(1)
@@ -482,12 +484,6 @@ for name, expectation in expected.items():
         check(status not in (403, 404, 429), f"https://{host}{path} answers {status}")
 status, _ = request("anneraud.fr", "/check")
 check(status == 301, f"https://anneraud.fr/check answers {status} instead of the redirect to www")
-# The MCP server's host serves the whole server, OAuth metadata included
-for path in ("/mcp/admin", "/.well-known/oauth-authorization-server", "/dashboard/mcp/authorize"):
-    status, body = request("mcp.test.minitrainstore.fr", path)
-    check(status == 200 and "Hostname: boutique-server" in body, f"https://mcp.test.minitrainstore.fr{path} answers {status} from {body[:40]!r}")
-
-
 def winner(host, path):
     """The router Traefik picks for a request, among those of a host: the longest matching rule. Their rules are
     Host, optionally && one PathPrefix or several joined by ||, which this reads; the site's allowlist keeps
@@ -504,6 +500,12 @@ def winner(host, path):
             matching.append((entry.get("priority") or len(rule), name))
     return max(matching)[1] if matching else None
 
+
+# The MCP server's host serves the whole server, OAuth metadata included. Its allowlist keeps requests from
+# here out, so this is checked on the rules too
+for path in ("/mcp/admin", "/.well-known/oauth-authorization-server", "/dashboard/mcp/authorize"):
+    picked = winner("mcp.test.minitrainstore.fr", path)
+    check(picked == "boutique-mcp@docker", f"https://mcp.test.minitrainstore.fr{path} goes to {picked}, not boutique-mcp@docker")
 
 # The shop's MCP server and its OAuth are never served on the shop's own host: those paths fall to the storefront
 for path in ("/mcp/admin", "/mcp/shop", "/mcp/oauth/token", "/.well-known/oauth-authorization-server",

@@ -1,0 +1,64 @@
+# Restic repositories of the other hosts, on Bruxelles: rclone serves the
+# Depots folder as a restic REST server, append only. A client reads and adds
+# to its own repositories (/<user>/...), but can neither delete nor overwrite
+# what it sent: a compromised host cannot erase its backups. A client can still
+# fill the disk, so the service's folder is a dataset of its own with a quota,
+# created by hand (see the documentation's Sauvegardes page). It is a child of
+# the encrypted dataset, so the snapshots and the Google Drive copy of that
+# dataset carry these repositories too. LAN and VPN only.
+
+# Container logs are unbounded by default and would fill the disk
+x-logging: &logging
+  driver: local
+  options:
+    max-size: "20m"
+    max-file: "3"
+
+services:
+  rclone:
+    image: rclone/rclone:1.76.0
+    logging: *logging
+    restart: unless-stopped
+    mem_limit: 256m
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - serve
+      - restic
+      - /data
+      - --addr=:8080
+      # Locks can still be removed, so a client recovers from a killed run
+      - --append-only
+      # A user only reaches the repositories under /<user>/
+      - --private-repos
+    environment:
+      # The client's account, from the environment rather than the command
+      # line, which every process of the host can read
+      RCLONE_USER: ${CLIENT_USER}
+      RCLONE_PASS: ${CLIENT_PASSWORD}
+      # No remote to configure: rclone only notes that the file is missing
+      RCLONE_CONFIG: /tmp/rclone.conf
+      RCLONE_CACHE_DIR: /tmp/cache
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./Depots:/data
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${PROXY_NETWORK}
+      - traefik.http.routers.depot-sauvegardes.rule=Host(`sauvegardes.bruxelles.anneraud.fr`)
+      - traefik.http.routers.depot-sauvegardes.entrypoints=web-secure
+      # The *.bruxelles.anneraud.fr certificate, ordered by another router
+      - traefik.http.routers.depot-sauvegardes.tls=true
+      - traefik.http.routers.depot-sauvegardes.middlewares=internal-allowlist@file
+      - traefik.http.services.depot-sauvegardes.loadbalancer.server.port=8080
+
+networks:
+  proxy:
+    name: "${PROXY_NETWORK}"
+    external: true
