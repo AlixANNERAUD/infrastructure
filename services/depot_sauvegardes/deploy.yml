@@ -2,8 +2,10 @@
 # Append-only restic repositories of the other hosts, on Bruxelles, at
 # sauvegardes.bruxelles.anneraud.fr (LAN and VPN): Luxembourg sends the shop's
 # backup there (services/boutique). The client's password is in
-# vault/depot_sauvegardes/vault.yml, which the clients' playbooks read too;
-# see the documentation's Sauvegardes page.
+# vault/depot_sauvegardes/vault.yml, which the clients' playbooks read too.
+# Before the first run, create the dataset Depot_sauvegardes with a quota in
+# TrueNAS: this repository manages no dataset, and the repositories have no
+# other size limit. See the documentation's Sauvegardes page.
 - name: Deploy the backup repository of the other hosts
   hosts: depot_sauvegardes
   become: true

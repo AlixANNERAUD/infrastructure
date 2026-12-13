@@ -1,9 +1,11 @@
 # Restic repositories of the other hosts, on Bruxelles: rclone serves the
 # Depots folder as a restic REST server, append only. A client reads and adds
 # to its own repositories (/<user>/...), but can neither delete nor overwrite
-# what it sent: a compromised host cannot erase its backups. The folder is on
-# the encrypted dataset, so its snapshots, replications and Google Drive copy
-# carry these repositories too. LAN and VPN only.
+# what it sent: a compromised host cannot erase its backups. A client can still
+# fill the disk, so the service's folder is a dataset of its own with a quota,
+# created by hand (see the documentation's Sauvegardes page). It is a child of
+# the encrypted dataset, so the snapshots and the Google Drive copy of that
+# dataset carry these repositories too. LAN and VPN only.
 
 # Container logs are unbounded by default and would fill the disk
 x-logging: &logging
