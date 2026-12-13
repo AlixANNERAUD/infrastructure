@@ -25,8 +25,9 @@ x-server: &server
   image: ghcr.io/minitrainstore/server:sha-f252567
   logging: *logging
   restart: unless-stopped
-  # Peak 319 MiB for the worker; the server sets its own
-  mem_limit: 768m
+  # Peak 319 MiB for the worker, which also renders the invoice PDFs with
+  # Chromium, outside the heap; the server sets its own
+  mem_limit: 1g
   environment:
     NODE_OPTIONS: --max-old-space-size=512
     DB_HOST: postgres
@@ -176,15 +177,19 @@ services:
     image: ghcr.io/minitrainstore/storefront:sha-f252567
     logging: *logging
     restart: unless-stopped
-    # Peak 684 MiB, when the image optimiser resizes photos (outside the heap)
+    # Peak 684 MiB, when the image optimiser resizes photos (outside the heap).
+    # The image runs two Node processes, and each gets this heap limit
     mem_limit: 1g
     environment:
-      NODE_OPTIONS: --max-old-space-size=768
+      NODE_OPTIONS: --max-old-space-size=512
       VENDURE_SHOP_API_URL: http://server:3000/shop-api
       VENDURE_PUBLIC_URL: ${SERVER_PUBLIC_URL}
       REVALIDATION_SECRET: ${REVALIDATION_SECRET}
+      # Canonical URLs, sitemap, robots.txt and redirects, read at run time
+      SITE_URL: ${STOREFRONT_URL}
+    # robots.txt, not a page: a probe must never regenerate a cached page
     healthcheck:
-      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3001/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3001/robots.txt').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
       interval: 10s
       timeout: 5s
       retries: 30
