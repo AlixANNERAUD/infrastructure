@@ -37,7 +37,7 @@ variable "state_path" {
 variable "repository_url" {
   description = "Repository Semaphore clones (public: no key)."
   type        = string
-  default     = "https://github.com/AlixANNERAUD/Infrastructure.git"
+  default     = "https://github.com/AlixANNERAUD/infrastructure.git"
 }
 
 variable "playbooks_root" {
