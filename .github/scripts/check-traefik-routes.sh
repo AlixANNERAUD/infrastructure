@@ -287,18 +287,13 @@ expected = {
             f"PathPrefix(`{prefix}`)" for prefix in ("/shop-api", "/admin-api", "/dashboard", "/assets", "/invoices", "/mailbox", "/payments")
         ) + ")",
     },
-    # Its MCP server's private host, the whole server. The containers of the host come back through Traefik
-    # from a Docker gateway, as this check's requests do: they take the second router, so the first one's
-    # allowlist cannot be tested by a request from here
+    # Its MCP server's private host, the whole server
     "boutique-mcp": {
         "stand_in": "boutique-server", "service": "boutique-server", "rule": "Host(`mcp.test.minitrainstore.fr`)",
-        "middlewares": internal, "url": "http:3000", "request": False, "zone": "test.minitrainstore.fr",
+        "middlewares": internal, "url": "http:3000", "zone": "test.minitrainstore.fr",
     },
-    "boutique-mcp-conteneurs": {
-        "stand_in": "boutique-server", "service": "boutique-server", "url": "http:3000",
-        "rule": "Host(`mcp.test.minitrainstore.fr`) && ClientIP(`172.16.0.0/12`)",
-    },
-    # The storefront's image optimiser fetches the site's photos through Traefik from a Docker gateway too
+    # The storefront's image optimiser fetches the site's photos through Traefik from a Docker gateway, which
+    # the allowlist refuses
     "boutique-assets-conteneurs": {
         "stand_in": "boutique-server", "service": "boutique-server", "url": "http:3000", "priority": 1000,
         "rule": "Host(`test.minitrainstore.fr`) && PathPrefix(`/assets`) && ClientIP(`172.16.0.0/12`)",
@@ -473,7 +468,7 @@ def request(host, path, method="GET"):
 
 
 for name, expectation in expected.items():
-    if "tier" in expectation or not expectation.get("request", True):
+    if "tier" in expectation:
         continue
     rule = expectation["rule"]
     host = re.search(r"Host\(`([^`]+)`\)", rule).group(1)
@@ -489,12 +484,6 @@ for name, expectation in expected.items():
         check(status not in (403, 404, 429), f"https://{host}{path} answers {status}")
 status, _ = request("anneraud.fr", "/check")
 check(status == 301, f"https://anneraud.fr/check answers {status} instead of the redirect to www")
-# The MCP server's host serves the whole server, OAuth metadata included
-for path in ("/mcp/admin", "/.well-known/oauth-authorization-server", "/dashboard/mcp/authorize"):
-    status, body = request("mcp.test.minitrainstore.fr", path)
-    check(status == 200 and "Hostname: boutique-server" in body, f"https://mcp.test.minitrainstore.fr{path} answers {status} from {body[:40]!r}")
-
-
 def winner(host, path):
     """The router Traefik picks for a request, among those of a host: the longest matching rule. Their rules are
     Host, optionally && one PathPrefix or several joined by ||, which this reads; the site's allowlist keeps
@@ -511,6 +500,12 @@ def winner(host, path):
             matching.append((entry.get("priority") or len(rule), name))
     return max(matching)[1] if matching else None
 
+
+# The MCP server's host serves the whole server, OAuth metadata included. Its allowlist keeps requests from
+# here out, so this is checked on the rules too
+for path in ("/mcp/admin", "/.well-known/oauth-authorization-server", "/dashboard/mcp/authorize"):
+    picked = winner("mcp.test.minitrainstore.fr", path)
+    check(picked == "boutique-mcp@docker", f"https://mcp.test.minitrainstore.fr{path} goes to {picked}, not boutique-mcp@docker")
 
 # The shop's MCP server and its OAuth are never served on the shop's own host: those paths fall to the storefront
 for path in ("/mcp/admin", "/mcp/shop", "/mcp/oauth/token", "/.well-known/oauth-authorization-server",

@@ -137,14 +137,6 @@ services:
       - traefik.http.routers.boutique-mcp.tls.domains[0].sans=*.test.minitrainstore.fr
       - traefik.http.routers.boutique-mcp.middlewares=internal-allowlist@file
       - traefik.http.routers.boutique-mcp.service=boutique-server
-      # MCPHub (Bruxelles) comes over the VPN, inside the allowlist. A
-      # container of this host comes back through Traefik from a 172.x Docker
-      # gateway, which the allowlist refuses: this router lets the host's
-      # containers in, as on Bruxelles before. OAuth still guards the MCP
-      - traefik.http.routers.boutique-mcp-conteneurs.rule=Host(`mcp.test.minitrainstore.fr`) && ClientIP(`172.16.0.0/12`)
-      - traefik.http.routers.boutique-mcp-conteneurs.entrypoints=web-secure
-      - traefik.http.routers.boutique-mcp-conteneurs.tls=true
-      - traefik.http.routers.boutique-mcp-conteneurs.service=boutique-server
       # The storefront's image optimiser (/_next/image) fetches the photos from
       # the site's own address, through Traefik from a Docker gateway, which the
       # allowlist refuses. Photos only, for containers of this host; above the
