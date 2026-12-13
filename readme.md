@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AlixANNERAUD/Infrastructure/actions/workflows/lint.yml"><img alt="CI" src="https://github.com/AlixANNERAUD/Infrastructure/actions/workflows/lint.yml/badge.svg"></a>
+  <a href="https://github.com/AlixANNERAUD/infrastructure/actions/workflows/lint.yml"><img alt="CI" src="https://github.com/AlixANNERAUD/infrastructure/actions/workflows/lint.yml/badge.svg"></a>
   <a href="https://etat.anneraud.fr/"><img alt="Status page" src="https://img.shields.io/badge/status-etat.anneraud.fr-brightgreen"></a>
   <a href="https://www.anneraud.fr/documentation/"><img alt="Documentation" src="https://img.shields.io/badge/docs-anneraud.fr-blue"></a>
   <a href="https://alix.anneraud.fr/"><img alt="Author" src="https://img.shields.io/badge/author-Alix%20ANNERAUD-informational"></a>
@@ -88,7 +88,7 @@ flowchart LR
 
 ## Documentation
 
-Everything about how it works and how to operate it is on **[www.anneraud.fr](https://www.anneraud.fr/documentation/)** (in French), written from this repository ([source](https://github.com/AlixANNERAUD/Infrastructure_website)):
+Everything about how it works and how to operate it is on **[www.anneraud.fr](https://www.anneraud.fr/documentation/)** (in French), written from this repository ([source](https://github.com/AlixANNERAUD/infrastructure_website)):
 
 | Page | Answers |
 | --- | --- |

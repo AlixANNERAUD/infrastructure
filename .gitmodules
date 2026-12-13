@@ -1,6 +1,6 @@
 [submodule "Infrastructure_vault"]
 	path = vault
-	url = https://github.com/AlixANNERAUD/Infrastructure_vault.git
+	url = https://github.com/AlixANNERAUD/infrastructure_vault.git
 [submodule "services/website/website"]
 	path = services/website/website
-	url = https://github.com/AlixANNERAUD/Infrastructure_website.git
+	url = https://github.com/AlixANNERAUD/infrastructure_website.git
