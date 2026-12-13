@@ -24,7 +24,7 @@ run "templates" {
   assert {
     condition = !anytrue([
       for key in keys(semaphoreui_project_template.playbook) :
-      startswith(key, "hosts/workstations/") || startswith(key, "services/archive/") || strcontains(key, "configuration.yml")
+      startswith(key, "services/archive/") || strcontains(key, "configuration.yml")
     ])
     error_message = "A playbook Semaphore cannot run has a template."
   }

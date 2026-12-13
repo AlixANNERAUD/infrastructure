@@ -109,7 +109,7 @@ inventory/        # hosts, one group per service naming its host, per-host setti
 services/<name>/  # one folder per service: deploy.yml (playbook), compose.yml, templates
 roles/            # compose_service (every stack), opentofu, zitadel
 opentofu/zitadel/ # the Zitadel organization, its users and OIDC applications
-hosts/            # host-level playbooks: bootstrap, replication, workstations
+hosts/            # host-level playbooks: bootstrap, replication
 dns/              # one playbook per Cloudflare DNS zone
 site.yml          # every service, host by host
 vault/            # private submodule: Ansible Vault files and the encrypted OpenTofu state
