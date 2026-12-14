@@ -51,7 +51,7 @@ services:
       - SERVER_COUNTRIES=${SERVER_COUNTRIES}
 
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:5.3.0
+    image: lscr.io/linuxserver/qbittorrent:5.3.1
     logging: *logging
     container_name: qbittorrent
     restart: unless-stopped
@@ -73,7 +73,7 @@ services:
 
   # Indexers, synced to Radarr and Sonarr; solves Cloudflare challenges with FlareSolverr
   prowlarr:
-    image: ghcr.io/home-operations/prowlarr:3.0.2.5780@sha256:58fa5dbed20738ce0a72077315e818eeb731cb4b4a5173c4a837d343a9573750
+    image: ghcr.io/home-operations/prowlarr:3.2.0.5840@sha256:736df3c558c88ead5bcb132e7325855c58434ff3254a9dbc514a3501788a7a3c
     logging: *logging
     restart: unless-stopped
     user: "568:568"
@@ -116,7 +116,7 @@ services:
       sortie:
 
   radarr:
-    image: ghcr.io/home-operations/radarr:7.0.3.10918@sha256:55d3cf8a4c4c531bb8b5c1ba88eb270d4435e01e228fbdb16cdfc910a17e3b06
+    image: ghcr.io/home-operations/radarr:7.1.0.10948@sha256:d259bde2be6b1997c1832cf981d50017f919b305ed3dc9ce445c4661956553f3
     logging: *logging
     restart: unless-stopped
     user: "568:3010"
@@ -144,7 +144,7 @@ services:
       - traefik.http.services.radarr.loadbalancer.server.port=8080
 
   sonarr:
-    image: ghcr.io/home-operations/sonarr:5.0.0.2997@sha256:05acf764e72fa458b5edf236771d7a08d1f120fce509d4fb8a4e799fae29fda7
+    image: ghcr.io/home-operations/sonarr:5.0.0.3119@sha256:921745682cc184349373b740a146596adb6289e3a17377cdacccebaa49f8eab0
     logging: *logging
     restart: unless-stopped
     user: "568:3010"
