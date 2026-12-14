@@ -1151,7 +1151,7 @@ wheels = [
 
 [[package]]
 name = "oci"
-version = "2.191.0"
+version = "2.193.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -1166,14 +1166,14 @@ dependencies = [
     { name = "pytz" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bf/7b/39c474784e0535b42929ac4ab04f540beb8988542d67d7f7f5410c8d2b95/oci-2.191.0.tar.gz", hash = "sha256:9831e669a9d07768f96bc5a71f57477ad8c7129bcd757ecf9c9c70fa9dfb61b1", size = 17467564, upload-time = "2026-11-10T09:30:39.57Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/29/b6/89a4907d44ec55f53938480d11801ed9d1f58ce209b2d92687b73c405aea/oci-2.193.0.tar.gz", hash = "sha256:1cc6f08bee5a7a501e526d184b85d31c596e4ee49a1fbe6e22d07f98b88b626f", size = 17508660, upload-time = "2026-11-24T06:12:50.004Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/30/17/51eaab7194d2521dd3997da7fab4f4026ff403fd4488081513de21332eba/oci-2.191.0-py3-none-any.whl", hash = "sha256:f149bc6e49d5e11a781d1085b222079eb3eefe59732bb1db9409d6b45a873194", size = 37789177, upload-time = "2026-11-10T09:30:33.62Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/77/446a9e908da719cb4dd401fa07b544fcccc66ace372e5daf928330c87053/oci-2.193.0-py3-none-any.whl", hash = "sha256:fbd327206c8b1c5c85ae2892135b0af37678b7bc1c58de353da844fb668025c6", size = 37910027, upload-time = "2026-11-24T06:12:42.346Z" },
 ]
 
 [[package]]
 name = "oci-cli"
-version = "3.96.2"
+version = "3.97.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "arrow" },
@@ -1191,9 +1191,9 @@ dependencies = [
     { name = "six" },
     { name = "terminaltables" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ed/f7/95610bb2ee55b73e8e49f4af60a72e769545e39810dff551fc92aa952152/oci_cli-3.96.2.tar.gz", hash = "sha256:d58ed2ec5af0c3a1f4c8f9660ff25b1cef417c2ed7b715592f904674dec96d64", size = 8575607, upload-time = "2026-11-10T20:18:28.351Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6e/ad/56d493c57737e969be282aa8f851b0c42dda4a950eb1ee326f3af55db656/oci_cli-3.97.1.tar.gz", hash = "sha256:2b9a954181b41df7d7191c5e2cfeb653660a4388ac8f1c74c59671551323d609", size = 4533423, upload-time = "2026-11-25T10:25:58.025Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1d/87/3bc25740524d3446d010d97dd6d56b2e612d54f78d562fceaa9950ddb712/oci_cli-3.96.2-py3-none-any.whl", hash = "sha256:7b0b57b74ff8a2a44511163dd6c856724283d259e99cda27b00c9818ad71d573", size = 28413525, upload-time = "2026-11-10T20:18:23.045Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/bf/3024edeeebe691a535dcc08f8846fabfdf8565992f848f670e2df402bb7e/oci_cli-3.97.1-py3-none-any.whl", hash = "sha256:e2db5ba26d5372f1e18bc73cc9eb9869d2a34dc0953015fcfc17043a40052bb4", size = 5911038, upload-time = "2026-11-25T10:25:54.906Z" },
 ]
 
 [[package]]
@@ -1642,11 +1642,11 @@ wheels = [
 
 [[package]]
 name = "setuptools"
-version = "83.0.0"
+version = "84.1.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/34/26/f5d29e25ffdb535afef2d35cdb55b325298f96debd670da4c325e08d70f4/setuptools-83.0.0.tar.gz", hash = "sha256:025bccbbf0fa05b6192bc64ae1e7b16e001fd6d6d4d5de03c97b1c1ade523bef", size = 1154254, upload-time = "2026-07-04T15:31:22.699Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/73/eb/7e5f628ee2eb168fecbf8026de7856b2543d6d609cc85f086b9a91ac93d6/setuptools-84.1.0.tar.gz", hash = "sha256:23657205b63d4d31395ab917815247f694aafad28cd21316bf5fd45a51048ea0", size = 1171783, upload-time = "2026-10-19T20:11:43.489Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5d/40/e1e72872c6354b306daef1703549e8e83b4d43cfea356311bf722a043752/setuptools-83.0.0-py3-none-any.whl", hash = "sha256:29b23c360f22f414dc7336bb39178cc7bcbf6021ed2733cde173f09dba19abb3", size = 1008090, upload-time = "2026-07-04T15:31:20.885Z" },
+    { url = "https://files.pythonhosted.org/packages/18/02/b4bbb90f8f29e334898ff45c6d9b1fffaa6f378017052b3023a06262b5f7/setuptools-84.1.0-py3-none-any.whl", hash = "sha256:5231689c6ac8156cd155cfb98c3fd6fb252c3e7e9bd3d78b64d3c55f132624c9", size = 819380, upload-time = "2026-10-19T20:11:41.684Z" },
 ]
 
 [[package]]
