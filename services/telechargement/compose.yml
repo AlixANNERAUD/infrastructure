@@ -51,7 +51,7 @@ services:
       - SERVER_COUNTRIES=${SERVER_COUNTRIES}
 
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:5.3.0
+    image: lscr.io/linuxserver/qbittorrent:5.3.1
     logging: *logging
     container_name: qbittorrent
     restart: unless-stopped
@@ -73,7 +73,7 @@ services:
 
   # Indexers, synced to Radarr and Sonarr; solves Cloudflare challenges with FlareSolverr
   prowlarr:
-    image: ghcr.io/home-operations/prowlarr:3.0.2.5780@sha256:58fa5dbed20738ce0a72077315e818eeb731cb4b4a5173c4a837d343a9573750
+    image: ghcr.io/home-operations/prowlarr:3.2.0.5840@sha256:736df3c558c88ead5bcb132e7325855c58434ff3254a9dbc514a3501788a7a3c
     logging: *logging
     restart: unless-stopped
     user: "568:568"
@@ -116,7 +116,7 @@ services:
       sortie:
 
   radarr:
-    image: ghcr.io/home-operations/radarr:7.0.3.10918@sha256:55d3cf8a4c4c531bb8b5c1ba88eb270d4435e01e228fbdb16cdfc910a17e3b06
+    image: ghcr.io/home-operations/radarr:7.1.1.11035@sha256:413f77b7d1620fab6cf6910f1872d86326d0f18bb6eef9c5c98cdbb497670a2c
     logging: *logging
     restart: unless-stopped
     user: "568:3010"
@@ -144,7 +144,7 @@ services:
       - traefik.http.services.radarr.loadbalancer.server.port=8080
 
   sonarr:
-    image: ghcr.io/home-operations/sonarr:5.0.0.2997@sha256:05acf764e72fa458b5edf236771d7a08d1f120fce509d4fb8a4e799fae29fda7
+    image: ghcr.io/home-operations/sonarr:5.0.0.3190@sha256:fe7ae20ae8230a13bf1cc6998cc322fbbc7c58b1fb898bf73e8beda7c98f8843
     logging: *logging
     restart: unless-stopped
     user: "568:3010"
@@ -174,7 +174,7 @@ services:
   # Subtitles for Radarr's and Sonarr's media; its configuration is still on
   # the unencrypted dataset (Donnees/Applications)
   bazarr:
-    image: ghcr.io/home-operations/bazarr:1.6.2@sha256:6c40dfa683f767d28d1dc502837ed0a5a57682a84231f03e704e2b3f61b25a46
+    image: ghcr.io/home-operations/bazarr:1.6.3@sha256:5afbb62d26aab61e98f0e238176d0d0e06618c17f48e02a7c201262de2bfe1a9
     logging: *logging
     restart: unless-stopped
     user: "568:3010"

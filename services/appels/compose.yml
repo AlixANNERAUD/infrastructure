@@ -11,7 +11,7 @@ services:
   # through Traefik (/livekit/sfu); the media comes straight to the ports
   # below, published on purpose: they must be reachable from the internet
   livekit:
-    image: docker.io/livekit/livekit-server:v1.13.11
+    image: docker.io/livekit/livekit-server:v1.14.1
     logging: *logging
     restart: unless-stopped
     command: ["--config", "/etc/livekit.yaml"]
@@ -45,7 +45,7 @@ services:
   # homeserver (OpenID), so only the homeservers in HOMESERVERS can open a
   # call; users of other servers can join one already open
   jwt:
-    image: ghcr.io/element-hq/lk-jwt-service:0.10.0
+    image: ghcr.io/element-hq/lk-jwt-service:0.11.0
     logging: *logging
     restart: unless-stopped
     environment:

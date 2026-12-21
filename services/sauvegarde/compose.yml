@@ -14,7 +14,7 @@ x-logging: &logging
 # own network, reaches rclone.
 services:
   rclone:
-    image: rclone/rclone:1.76.0
+    image: rclone/rclone:1.76.1
     logging: *logging
     restart: unless-stopped
     mem_limit: 512m
