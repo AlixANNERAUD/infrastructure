@@ -7,7 +7,7 @@ x-logging: &logging
 
 services:
   app:
-    image: tolgee/tolgee:v3.246.0
+    image: tolgee/tolgee:v3.263.1
     logging: *logging
     restart: unless-stopped
     volumes:
@@ -74,7 +74,7 @@ services:
       - internal
 
   pgbackups:
-    image: prodrigestivill/postgres-backup-local:18-alpine-d257e5d
+    image: prodrigestivill/postgres-backup-local:19-alpine-8cdc61e
     logging: *logging
     restart: always
     # user: postgres:postgres # Optional: see below
