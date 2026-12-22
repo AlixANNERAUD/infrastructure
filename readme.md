@@ -131,3 +131,8 @@ Conventions for changes (and for coding agents) are in [AGENTS.md](AGENTS.md).
 ## License
 
 [MIT](LICENSE).
+
+---
+
+Developed by [Alix ANNERAUD](https://alix.anneraud.fr).
+The [project page](https://alix.anneraud.fr/projects/infrastructure) explains the design choices.
