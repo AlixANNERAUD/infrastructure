@@ -1,9 +1,15 @@
 # Mini Train Store's shop (Vendure), from the images of the private repository
-# MiniTrainStore/boutique, on the model of its docker-compose.example.yml.
+# MiniTrainStore/boutique, on the model of its docker-compose.example.yml, on
+# Luxembourg (aarch64: the images must be built for linux/arm64 too).
 # The test site test.minitrainstore.fr is private for now (LAN and VPN only):
 # its APIs, Dashboard, photos and invoices go to the server, every other path
 # to the storefront. Its MCP server (/mcp/admin, OAuth) is never served there:
 # only on its own private host, mcp.test.minitrainstore.fr, its OAuth issuer.
+#
+# Luxembourg has 12 GB and no swap, shared with every other service: each
+# container gets a memory limit of about twice its peak on Bruxelles (14
+# days, November and December 2026), and Node.js a heap below its limit, so
+# that it collects garbage instead of being killed.
 
 # Container logs are unbounded by default and would fill the disk
 x-logging: &logging
@@ -14,10 +20,15 @@ x-logging: &logging
 
 # Server and worker share the image and the settings
 x-server: &server
-  image: ghcr.io/minitrainstore/server:sha-f252567
+  # The server and the storefront must have the same tag
+  image: ghcr.io/minitrainstore/server:sha-603eed0
   logging: *logging
   restart: unless-stopped
+  # Peak 319 MiB for the worker, which also renders the invoice PDFs with
+  # Chromium, outside the heap; the server sets its own
+  mem_limit: 1g
   environment:
+    NODE_OPTIONS: --max-old-space-size=512
     DB_HOST: postgres
     DB_PORT: "5432"
     DB_NAME: ${POSTGRES_DB}
@@ -74,6 +85,9 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # Peak 186 MiB. PostgreSQL's own defaults (shared_buffers 128 MB,
+    # max_connections 100) already fit a small host: they are kept
+    mem_limit: 512m
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
@@ -81,14 +95,16 @@ services:
       retries: 10
     volumes:
       - ./Postgres:/var/lib/postgresql
+    # Backed up by sauvegarde.sh, with pg_dump inside this container
     networks:
       - internal
-      - databases   # backed up by Databasus
 
   # APIs, Dashboard and MCP server. Runs the database migrations on start.
   # trustProxy is 1 in the image: Traefik is the only hop in front of it
   server:
     <<: *server
+    # Peak 430 MiB; photos are resized here, outside the heap
+    mem_limit: 1g
     healthcheck:
       test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
       interval: 10s
@@ -121,13 +137,6 @@ services:
       - traefik.http.routers.boutique-mcp.tls.domains[0].sans=*.test.minitrainstore.fr
       - traefik.http.routers.boutique-mcp.middlewares=internal-allowlist@file
       - traefik.http.routers.boutique-mcp.service=boutique-server
-      # MCPHub, on this host, reaches that name through the LAN address: Docker
-      # sends it back to Traefik from a 172.x gateway, which the allowlist
-      # refuses. Containers of this host only: OAuth still guards the MCP
-      - traefik.http.routers.boutique-mcp-conteneurs.rule=Host(`mcp.test.minitrainstore.fr`) && ClientIP(`172.16.0.0/12`)
-      - traefik.http.routers.boutique-mcp-conteneurs.entrypoints=web-secure
-      - traefik.http.routers.boutique-mcp-conteneurs.tls=true
-      - traefik.http.routers.boutique-mcp-conteneurs.service=boutique-server
       # The storefront's image optimiser (/_next/image) fetches the photos from
       # the site's own address, through Traefik from a Docker gateway, which the
       # allowlist refuses. Photos only, for containers of this host; above the
@@ -163,15 +172,22 @@ services:
         condition: service_healthy
 
   storefront:
-    image: ghcr.io/minitrainstore/storefront:sha-f252567
+    image: ghcr.io/minitrainstore/storefront:sha-603eed0
     logging: *logging
     restart: unless-stopped
+    # Peak 684 MiB, when the image optimiser resizes photos (outside the heap).
+    # The image runs two Node processes, and each gets this heap limit
+    mem_limit: 1g
     environment:
+      NODE_OPTIONS: --max-old-space-size=512
       VENDURE_SHOP_API_URL: http://server:3000/shop-api
       VENDURE_PUBLIC_URL: ${SERVER_PUBLIC_URL}
       REVALIDATION_SECRET: ${REVALIDATION_SECRET}
+      # Canonical URLs, sitemap, robots.txt and redirects, read at run time
+      SITE_URL: ${STOREFRONT_URL}
+    # robots.txt, not a page: a probe must never regenerate a cached page
     healthcheck:
-      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3001/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3001/robots.txt').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
       interval: 10s
       timeout: 5s
       retries: 30
@@ -191,14 +207,46 @@ services:
       - traefik.http.routers.boutique.middlewares=internal-allowlist@file
       - traefik.http.services.boutique.loadbalancer.server.port=3001
 
+  # Run by sauvegarde.sh (docker compose run), never started on its own: sends
+  # the database dump and the shop's files to Bruxelles' append-only
+  # repository (services/depot_sauvegardes), over the VPN. Root reads every
+  # file through the one capability that bypasses read permissions
+  restic:
+    image: restic/restic:0.20.0
+    logging: *logging
+    profiles: ["sauvegarde"]
+    restart: "no"
+    mem_limit: 512m
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [DAC_READ_SEARCH]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY}
+      RESTIC_REST_USERNAME: ${RESTIC_REST_USERNAME}
+      RESTIC_REST_PASSWORD: ${RESTIC_REST_PASSWORD}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD}
+      RESTIC_CACHE_DIR: /cache
+    volumes:
+      - ./Sauvegarde/cache:/cache
+      - ./Sauvegarde/Base:/source/Base:ro
+      - ./Assets:/source/Assets:ro
+      - ./Assets_originals:/source/Assets_originals:ro
+      - ./Invoices:/source/Invoices:ro
+      - ./Labels:/source/Labels:ro
+    tmpfs:
+      - /tmp
+    networks:
+      - sortie
+
 networks:
   # Between the shop's containers only: no route out of the Docker network
   internal:
     internal: true
-  # The worker's way out (SMTP, Stripe, Mondial Relay), shared with nothing
+  # The way out of the worker (SMTP, Stripe, Mondial Relay) and of restic
+  # (Bruxelles, over the VPN)
   sortie: {}
-  databases:
-    external: true
   proxy:
     name: "${PROXY_NETWORK}"
     external: true

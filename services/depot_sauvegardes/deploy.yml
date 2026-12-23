@@ -1,0 +1,44 @@
+---
+# Append-only restic repositories of the other hosts, on Bruxelles, at
+# sauvegardes.bruxelles.anneraud.fr (LAN and VPN): Luxembourg sends the shop's
+# backup there (services/boutique). The client's password is in
+# vault/depot_sauvegardes/vault.yml, which the clients' playbooks read too.
+# Before the first run, create the dataset Depot_sauvegardes with a quota in
+# TrueNAS: this repository manages no dataset, and the repositories have no
+# other size limit. See the documentation's Sauvegardes page.
+- name: Deploy the backup repository of the other hosts
+  hosts: depot_sauvegardes
+  become: true
+  vars_files:
+    - ../../vault/ansible/vault.yml
+    - ../../vault/depot_sauvegardes/vault.yml
+    - ../../vault/cloudflare/vault.yml
+  pre_tasks:
+    - name: Check the client's password
+      ansible.builtin.assert:
+        that:
+          - depot_sauvegardes_password | default('') is match('^[A-Za-z0-9]{32,}$')
+        fail_msg: >-
+          vault/depot_sauvegardes/vault.yml needs depot_sauvegardes_password, letters and digits only
+          (openssl rand -hex 32): see the documentation's Sauvegardes page.
+        quiet: true
+
+  roles:
+    - role: compose_service
+      vars:
+        compose_service_name: depot_sauvegardes
+        compose_service_directory: Depot_sauvegardes
+        compose_service_proxy: true
+        compose_service_directories:
+          # rclone runs as nobody (65534)
+          - path: Depots
+            owner: "65534"
+            group: "65534"
+            mode: "0700"
+        compose_service_environment:
+          # One client for now: Luxembourg, whose repositories are under /luxembourg/
+          CLIENT_USER: luxembourg
+          CLIENT_PASSWORD: "{{ depot_sauvegardes_password }}"
+        compose_service_dns_records:
+          - record: sauvegardes.bruxelles.anneraud.fr
+            visibility: private

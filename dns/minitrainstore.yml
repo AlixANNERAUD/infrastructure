@@ -6,6 +6,9 @@
     a_records:
     aaaa_records:
     cname_records:
+      # Odoo on Bruxelles until the switch to the shop (services/boutique, on
+      # Luxembourg): then global.luxembourg.anneraud.fr, see the
+      # documentation's Assistants page
       - record: www.minitrainstore.fr
         value: global.bruxelles.anneraud.fr
         proxied: true

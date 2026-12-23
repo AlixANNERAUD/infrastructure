@@ -500,11 +500,13 @@ groups:
                 - evaluator: {type: lt, params: [1209600]}
         annotations:
           summary: "{% raw %}The certificate of {{ .Labels.cn }} on {{ .Labels.host }} expires in {{ humanizeDuration .Values.query.Value }}: its renewal failed{% endraw %}"
-{% if groups['sauvegarde'] | default([]) | length > 0 %}
+{% if ((groups['sauvegarde'] | default([])) + (groups['boutique'] | default([]))) | length > 0 %}
 
-  # Backup to Google Drive (services/sauvegarde): its script writes its result
-  # for node_exporter's textfile collector after each run. Without any result
-  # yet (before the first run ends, the first upload takes days) nothing fires
+  # Backup to Google Drive (services/sauvegarde) and the shop's backup to
+  # Bruxelles (services/boutique, labelled sauvegarde="boutique"): their
+  # scripts write their result for node_exporter's textfile collector after
+  # each run. Without any result yet (before the first run ends, the first
+  # upload takes days) nothing fires
   - orgId: 1
     name: Backups
     folder: Vigie
@@ -534,7 +536,7 @@ groups:
               conditions:
                 - evaluator: {type: lt, params: [1]}
         annotations:
-          summary: "{% raw %}The last backup of {{ .Labels.host }} to Google Drive failed: see logs/ in its Sauvegarde folder{% endraw %}"
+          summary: "{% raw %}The last backup {{ if .Labels.sauvegarde }}of {{ .Labels.sauvegarde }} on {{ .Labels.host }} to Bruxelles{{ else }}of {{ .Labels.host }} to Google Drive{{ end }} failed: see logs/ in its Sauvegarde folder{% endraw %}"
 
       # A day and a half: one missed night, whatever the reason (failed runs,
       # no run at all, a run that never ends)
@@ -562,5 +564,5 @@ groups:
               conditions:
                 - evaluator: {type: gt, params: [129600]}
         annotations:
-          summary: "{% raw %}The last successful backup of {{ .Labels.host }} to Google Drive is {{ humanizeDuration .Values.query.Value }} old{% endraw %}"
+          summary: "{% raw %}The last successful backup {{ if .Labels.sauvegarde }}of {{ .Labels.sauvegarde }} on {{ .Labels.host }} to Bruxelles{{ else }}of {{ .Labels.host }} to Google Drive{{ end }} is {{ humanizeDuration .Values.query.Value }} old{% endraw %}"
 {% endif %}

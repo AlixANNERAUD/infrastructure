@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Nightly backup of the shop, rendered by services/boutique/deploy.yml and run
+# as root by a systemd timer. Dumps the database, then has restic (the restic
+# service of this stack) send the dump, the photos, their originals, the
+# invoices and the shipping labels to Bruxelles' append-only repository
+# (services/depot_sauvegardes). The result goes to node_exporter's textfile
+# collector (services/metriques), which Vigie alerts on. Each run logs to
+# Sauvegarde/logs/.
+set -euo pipefail
+
+directory={{ boutique_path | quote }}
+host={{ inventory_hostname | quote }}
+textfile={{ boutique_textfile_directory | quote }}
+backup=$directory/Sauvegarde
+
+mkdir -p "$backup/logs"
+find "$backup/logs" -name '*.log' -mtime +30 -delete
+exec >> "$backup/logs/$(date +%Y-%m-%d_%H%M%S).log" 2>&1
+
+exec 9> "$backup/.lock"
+if ! flock -n 9; then
+    echo "A backup is still running"
+    exit 0
+fi
+
+compose() {
+    (cd "$directory" && docker compose "$@")
+}
+restic() {
+    compose run --rm --no-TTY --quiet-pull restic "$@"
+}
+
+started=$(date +%s)
+finish() {
+    local status=$?
+    if [ "$status" -eq 0 ]; then
+        echo "$started" > "$backup/last_success"
+    fi
+    local last_success
+    last_success=$(cat "$backup/last_success" 2> /dev/null || echo 0)
+    mkdir -p "$textfile"
+    cat > "$textfile/boutique_sauvegarde.prom.$$" <<EOF
+# HELP sauvegarde_last_run_success Whether the last backup succeeded.
+# TYPE sauvegarde_last_run_success gauge
+sauvegarde_last_run_success{sauvegarde="boutique"} $([ "$status" -eq 0 ] && echo 1 || echo 0)
+# HELP sauvegarde_last_run_timestamp_seconds When the last backup started.
+# TYPE sauvegarde_last_run_timestamp_seconds gauge
+sauvegarde_last_run_timestamp_seconds{sauvegarde="boutique"} $started
+# HELP sauvegarde_last_run_duration_seconds How long the last backup took.
+# TYPE sauvegarde_last_run_duration_seconds gauge
+sauvegarde_last_run_duration_seconds{sauvegarde="boutique"} $(($(date +%s) - started))
+# HELP sauvegarde_last_success_timestamp_seconds When the last successful backup started.
+# TYPE sauvegarde_last_success_timestamp_seconds gauge
+sauvegarde_last_success_timestamp_seconds{sauvegarde="boutique"} $last_success
+EOF
+    mv "$textfile/boutique_sauvegarde.prom.$$" "$textfile/boutique_sauvegarde.prom"
+    echo "Finished with status $status"
+    exit "$status"
+}
+trap finish EXIT
+
+# Plain SQL, which restic deduplicates from one night to the next. Written
+# beside the last dump, then renamed: a failed dump never replaces a good one.
+# The database's own settings (role, password) come from the container
+mkdir -p "$backup/Base"
+# shellcheck disable=SC2016 # expanded by the container's shell
+compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-privileges' \
+    < /dev/null > "$backup/Base/boutique.sql.partial"
+mv "$backup/Base/boutique.sql.partial" "$backup/Base/boutique.sql"
+
+# restic exits with 10 when the repository does not exist yet
+status=0
+restic cat config > /dev/null || status=$?
+if [ "$status" -eq 10 ]; then
+    restic init
+elif [ "$status" -ne 0 ]; then
+    exit "$status"
+fi
+
+# The locks of an interrupted run; the repository refuses every other deletion
+restic unlock
+restic backup /source --host "$host" --tag boutique --exclude-caches --quiet
+
+# Once a week, read back a part of the repository, with restic's cache rather
+# than a temporary one in memory
+if [ "$(date +%u)" = 7 ]; then
+    restic check --with-cache --read-data-subset 5%
+fi
