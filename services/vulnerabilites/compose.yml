@@ -7,7 +7,7 @@ x-logging: &logging
 
 services:
   nanobom:
-    image: ghcr.io/alixanneraud/nanobom:0.1.4
+    image: ghcr.io/alixanneraud/nanobom:0.2.2
     logging: *logging
     container_name: vulnerabilites
     restart: unless-stopped
@@ -61,7 +61,7 @@ services:
       - traefik.http.routers.vulnerabilites-metrics.middlewares=internal-allowlist@file
 
   database:
-    image: postgres:18.7-alpine
+    image: postgres:19.0-alpine
     logging: *logging
     restart: unless-stopped
     security_opt:
