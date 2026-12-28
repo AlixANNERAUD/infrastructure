@@ -8,6 +8,14 @@
         value: xila-project.github.io
       - record: xila.dev
         value: www.xila.dev
+      - record: board.xila.dev
+        value: xila-project.github.io
+      - record: documentation.xila.dev
+        value: xila-project.github.io
+      - record: platforms.xila.dev
+        value: xila-project.github.io
+      - record: registry.xila.dev
+        value: xila-project.github.io
     txt_records:
       - record: xila.dev
         value: "google-site-verification=QuJGydEmYwNG1GLTymL0K20uIRi5DU1T4LaxcPBtvuw"
