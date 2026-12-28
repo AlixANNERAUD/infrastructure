@@ -7,7 +7,7 @@ x-logging: &logging
 
 services:
   docmost:
-    image: docmost/docmost:0.97
+    image: docmost/docmost:0.98
     logging: *logging
     depends_on:
       - db
@@ -32,7 +32,7 @@ services:
       - traefik.http.services.docmost.loadbalancer.server.port=3000
 
   db:
-    image: postgres:18.7-alpine
+    image: postgres:19.0-alpine
     logging: *logging
     environment:
       POSTGRES_DB: ${DATABASE_NAME}
@@ -46,7 +46,7 @@ services:
       - databases
 
   redis:
-    image: redis:8.10.3-alpine
+    image: redis:8.12.2-alpine
     logging: *logging
     restart: unless-stopped
     volumes:
